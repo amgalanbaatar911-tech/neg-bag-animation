@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Нэг баг — Нэг уур амьсгал | Анимэйшн</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-cool: #2a3a52;
+  --bg-stress: #1f1d2c;
+  --bg-warm: #f4dfb4;
+  --bg-success: #ffd87a;
+  --ink: #1a1f2e;
+  --paper: #fbf6ec;
+  --rabbit: #e8e0d5;
+  --rabbit-shade: #c9bfb1;
+  --rabbit-pink: #f4bfb8;
+  --fox: #e8845c;
+  --fox-shade: #c66a44;
+  --fox-cream: #fbf3e6;
+  --lion: #d4a560;
+  --lion-shade: #b08847;
+  --lion-mane: #8b5a2b;
+  --owl: #6b5d8c;
+  --owl-shade: #4f4569;
+  --owl-belly: #d4cce0;
+  --accent: #e85d4d;
+  --gold: #f0b542;
+  --green: #6ba368;
+  --shadow: rgba(20, 25, 40, 0.18);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 100%; height: 100%;
+  overflow: hidden;
+  font-family: 'Manrope', -apple-system, sans-serif;
+  background: #0d0f17;
+  color: var(--paper);
+}
+
+.player {
+  position: relative; width: 100vw; height: 100vh;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0d0f17 0%, #181b2a 100%);
+}
+
+.stage {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.stage-inner {
+  position: relative;
+  width: min(100vw, calc(100vh * 16/9));
+  height: min(100vh, calc(100vw * 9/16));
+  max-width: 1600px; max-height: 900px;
+  background: var(--bg-cool);
+  overflow: hidden;
+  box-shadow: 0 0 80px rgba(0,0,0,0.5);
+  transition: background-color 1.4s ease;
+}
+
+/* ============== TITLE SCREEN ============== */
+.title-screen {
+  position: absolute; inset: 0; z-index: 100;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, #2a3852 0%, #14182a 70%, #0a0c14 100%);
+  text-align: center; padding: 5%;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.title-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+.title-orbits { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.orbit {
+  position: absolute; top: 50%; left: 50%;
+  border: 1px dashed rgba(240, 181, 66, 0.18);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: spin 60s linear infinite;
+}
+.orbit.o1 { width: 60vmin; height: 60vmin; }
+.orbit.o2 { width: 90vmin; height: 90vmin; animation-direction: reverse; animation-duration: 90s; }
+.orbit.o3 { width: 120vmin; height: 120vmin; animation-duration: 120s; }
+@keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+
+.title-mark {
+  width: clamp(80px, 14vmin, 160px); height: clamp(80px, 14vmin, 160px);
+  margin-bottom: 3vmin;
+  filter: drop-shadow(0 8px 24px rgba(232, 93, 77, 0.4));
+  animation: floaty 4s ease-in-out infinite;
+}
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+.title-eyebrow {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(11px, 1.4vmin, 14px);
+  letter-spacing: 0.4em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 2vmin;
+  opacity: 0; animation: fadeUp 1s 0.3s forwards;
+}
+.title-name {
+  font-family: 'Bricolage Grotesque', serif;
+  font-weight: 800; font-size: clamp(36px, 7.5vmin, 96px);
+  line-height: 1.0; letter-spacing: -0.02em;
+  color: var(--paper); max-width: 18ch; margin-bottom: 3vmin;
+  opacity: 0; animation: fadeUp 1.2s 0.6s forwards;
+}
+.title-name .accent { color: var(--gold); font-style: italic; }
+.title-sub {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(13px, 1.8vmin, 18px);
+  color: rgba(251, 246, 236, 0.7); max-width: 50ch;
+  margin-bottom: 4vmin; line-height: 1.5;
+  opacity: 0; animation: fadeUp 1s 1s forwards;
+}
+.title-credits {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(10px, 1.2vmin, 12px);
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: rgba(251, 246, 236, 0.4); margin-top: 2vmin;
+  opacity: 0; animation: fadeUp 1s 1.6s forwards;
+}
+.start-btn {
+  font-family: 'Manrope', sans-serif; font-weight: 700;
+  font-size: clamp(13px, 1.7vmin, 17px);
+  letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--gold); color: var(--ink);
+  border: none; padding: 1.4vmin 3.5vmin; border-radius: 999px;
+  cursor: pointer; display: flex; align-items: center; gap: 1vmin;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  box-shadow: 0 6px 24px rgba(240, 181, 66, 0.35), 0 0 0 0 rgba(240, 181, 66, 0.4);
+  opacity: 0; animation: fadeUp 1s 1.3s forwards, pulse 2.4s 2.5s infinite;
+}
+.start-btn:hover { transform: translateY(-2px) scale(1.03); background: #f7c45a; box-shadow: 0 10px 32px rgba(240, 181, 66, 0.5); }
+.start-btn svg { width: 1.6vmin; height: 1.6vmin; min-width: 12px; min-height: 12px; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 6px 24px rgba(240, 181, 66, 0.35), 0 0 0 0 rgba(240, 181, 66, 0.4); }
+  50% { box-shadow: 0 6px 24px rgba(240, 181, 66, 0.5), 0 0 0 16px rgba(240, 181, 66, 0); }
+}
+
+/* ============== SCENES ============== */
+.scene {
+  position: absolute; inset: 0;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.9s ease, visibility 0.9s ease;
+}
+.scene.active { opacity: 1; visibility: visible; }
+.scene-bg, .scene-mid, .scene-front { position: absolute; inset: 0; }
+.scene svg.full { width: 100%; height: 100%; display: block; }
+
+.stage-inner.theme-1 { background: linear-gradient(180deg, #6e8aab 0%, #4a5e7e 60%, #2c3a52 100%); }
+.stage-inner.theme-2 { background: linear-gradient(180deg, #2a2333 0%, #1a1626 100%); }
+.stage-inner.theme-3 { background: linear-gradient(180deg, #4a3a5e 0%, #2e2240 100%); }
+.stage-inner.theme-4 { background: linear-gradient(180deg, #ffe5a8 0%, #ffc972 50%, #f0a050 100%); }
+.stage-inner.theme-5 { background: linear-gradient(180deg, #ffd87a 0%, #ffae42 50%, #ff8232 100%); }
+
+/* ============== CHARACTERS ============== */
+.character {
+  position: absolute; bottom: 12%; width: 18%;
+  transform-origin: center bottom;
+  transition: left 1.2s ease, bottom 1.2s ease, transform 0.6s ease, opacity 0.6s ease;
+}
+.character svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 16px var(--shadow)); }
+.character.bobbing { animation: bob 2.4s ease-in-out infinite; }
+.character.shaking { animation: shake 0.4s ease-in-out infinite; }
+.character.happy { animation: bounce 1.2s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes shake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-3px) rotate(-1deg); } 75% { transform: translateX(3px) rotate(1deg); } }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-12px); } 60% { transform: translateY(-6px); } }
+@keyframes walk-in { from { transform: translateX(-150px) scale(0.95); opacity: 0; } to { transform: translateX(0) scale(1); opacity: 1; } }
+.character.walking { animation: walk-in 2.5s ease-out forwards, bob 2s 2.5s ease-in-out infinite; }
+
+/* ============== STRESS CLOUD ============== */
+.stress-cloud {
+  position: absolute; top: -20%; left: 50%; transform: translateX(-50%);
+  width: 60%; opacity: 0;
+  transition: opacity 0.6s ease, transform 0.8s ease;
+  pointer-events: none;
+}
+.stress-cloud.visible { opacity: 1; }
+.stress-cloud.fading { opacity: 0; transform: translateX(-50%) translateY(-30px) scale(0.5); }
+
+/* ============== SPEECH BUBBLES ============== */
+.speech-bubble {
+  position: absolute;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 2vmin 2.4vmin;
+  border-radius: 1.4vmin;
+  font-family: 'Manrope', sans-serif;
+  font-weight: 600;
+  font-size: clamp(12px, 1.65vmin, 18px);
+  line-height: 1.4;
+  max-width: 28vmin;
+  min-width: 12vmin;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.28), 0 2px 6px rgba(0,0,0,0.15);
+  opacity: 0;
+  transform: translateY(8px) scale(0.92);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 20;
+  pointer-events: none;
+}
+.speech-bubble.visible { opacity: 1; transform: translateY(0) scale(1); }
+
+/* Tail (triangle pointing DOWN toward character) */
+.speech-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -10px;
+  width: 0; height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 12px solid var(--paper);
+  filter: drop-shadow(0 3px 3px rgba(0,0,0,0.12));
+}
+.speech-bubble.tail-left::after  { left: 2.5vmin; }
+.speech-bubble.tail-center::after { left: 50%; transform: translateX(-50%); }
+.speech-bubble.tail-right::after  { right: 2.5vmin; }
+
+.speech-bubble .speaker {
+  display: block;
+  font-family: 'Bricolage Grotesque', serif;
+  font-weight: 800;
+  font-size: 0.82em;
+  color: var(--accent);
+  margin-bottom: 0.3em;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.speech-bubble.thought {
+  background: rgba(251, 246, 236, 0.95);
+  font-style: italic;
+  border: 2px dashed rgba(0,0,0,0.15);
+}
+.speech-bubble.thought::after { border-top-color: rgba(251, 246, 236, 0.95); }
+
+/* ============== NARRATION ============== */
+.narration {
+  position: absolute;
+  bottom: 4vmin; left: 50%;
+  transform: translateX(-50%);
+  background: rgba(13, 15, 23, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: var(--paper);
+  padding: 1.6vmin 2.8vmin;
+  border-radius: 1.2vmin;
+  font-family: 'Bricolage Grotesque', serif;
+  font-weight: 500;
+  font-size: clamp(13px, 1.8vmin, 20px);
+  text-align: center; max-width: 70%; line-height: 1.4;
+  border: 1px solid rgba(240, 181, 66, 0.3);
+  opacity: 0; transform: translate(-50%, 12px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+  z-index: 30;
+}
+.narration.visible { opacity: 1; transform: translate(-50%, 0); }
+.narration::before {
+  content: '"';
+  position: absolute; top: -0.5vmin; left: 1vmin;
+  font-size: 4vmin; color: var(--gold);
+  font-family: 'Bricolage Grotesque', serif;
+}
+
+/* ============== SCENE TITLE ============== */
+.scene-title {
+  position: absolute; top: 4vmin; left: 4vmin; z-index: 25;
+  opacity: 0; transform: translateX(-20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.scene-title.visible { opacity: 1; transform: translateX(0); }
+.scene-title .num {
+  font-family: 'Bricolage Grotesque', serif; font-weight: 800;
+  font-size: clamp(11px, 1.3vmin, 14px);
+  letter-spacing: 0.3em; color: var(--gold); text-transform: uppercase;
+}
+.scene-title .label {
+  font-family: 'Bricolage Grotesque', serif; font-weight: 700;
+  font-size: clamp(20px, 3vmin, 32px);
+  color: var(--paper); line-height: 1.1; margin-top: 0.4vmin;
+  text-shadow: 0 2px 12px rgba(0,0,0,0.5);
+}
+
+/* ============== CONTROLS ============== */
+.controls {
+  position: absolute; bottom: 2vmin; right: 2vmin;
+  display: flex; gap: 1vmin; z-index: 50;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.controls.visible { opacity: 1; }
+.ctrl-btn {
+  width: 4.5vmin; height: 4.5vmin; min-width: 36px; min-height: 36px;
+  border-radius: 50%; border: 1px solid rgba(251, 246, 236, 0.25);
+  background: rgba(13, 15, 23, 0.7); backdrop-filter: blur(8px);
+  color: var(--paper); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, transform 0.2s;
+}
+.ctrl-btn:hover { background: rgba(240, 181, 66, 0.9); color: var(--ink); transform: scale(1.05); }
+.ctrl-btn svg { width: 50%; height: 50%; }
+
+/* ============== SCENE PROGRESS ============== */
+.scene-progress {
+  position: absolute; top: 2vmin; right: 2vmin;
+  display: flex; gap: 0.6vmin; z-index: 40;
+  opacity: 0; transition: opacity 0.4s ease;
+}
+.scene-progress.visible { opacity: 1; }
+.dot {
+  width: 1vmin; height: 1vmin; min-width: 8px; min-height: 8px;
+  border-radius: 50%; background: rgba(251, 246, 236, 0.25);
+  transition: background 0.3s, transform 0.3s; cursor: pointer;
+}
+.dot.active { background: var(--gold); transform: scale(1.3); }
+.dot.done { background: rgba(240, 181, 66, 0.6); }
+
+/* ============== NOTIFICATIONS ============== */
+.notif-pop {
+  position: absolute;
+  font-family: 'Bricolage Grotesque', serif; font-weight: 800;
+  font-size: 2vmin; background: var(--accent); color: white;
+  padding: 0.8vmin 1.4vmin; border-radius: 0.8vmin;
+  box-shadow: 0 4px 12px rgba(232, 93, 77, 0.5);
+  opacity: 0; z-index: 15; pointer-events: none;
+}
+.notif-pop.show { animation: notif-burst 1.6s ease-out forwards; }
+@keyframes notif-burst {
+  0% { opacity: 0; transform: scale(0.3) rotate(-10deg); }
+  20% { opacity: 1; transform: scale(1.15) rotate(5deg); }
+  40% { transform: scale(1) rotate(-3deg); }
+  100% { opacity: 0; transform: scale(0.9) translateY(-30px); }
+}
+
+/* ============== CONFETTI ============== */
+.confetti-piece { position: absolute; width: 1vmin; height: 1.6vmin; opacity: 0; }
+.confetti-piece.fly { animation: confetti-fall 3s ease-out forwards; }
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translateY(-100px) rotate(0); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(80vmin) rotate(720deg); }
+}
+
+/* ============== END CARD ============== */
+.end-card {
+  position: absolute; inset: 0; z-index: 90;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #fbf6ec 0%, #ffd87a 100%);
+  text-align: center; padding: 8%;
+  opacity: 0; visibility: hidden;
+  transition: opacity 1s ease, visibility 1s ease;
+}
+.end-card.visible { opacity: 1; visibility: visible; }
+.end-card .end-eyebrow {
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(11px, 1.3vmin, 14px);
+  letter-spacing: 0.4em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 2vmin;
+}
+.end-card .end-headline {
+  font-family: 'Bricolage Grotesque', serif; font-weight: 800;
+  font-size: clamp(28px, 6vmin, 80px);
+  color: var(--ink); line-height: 1.05; letter-spacing: -0.02em;
+  max-width: 16ch; margin-bottom: 4vmin;
+}
+.end-card .end-headline .h-italic { font-style: italic; color: var(--accent); }
+.end-card .end-quote {
+  font-family: 'Bricolage Grotesque', serif; font-style: italic;
+  font-size: clamp(14px, 1.9vmin, 22px);
+  color: var(--ink); opacity: 0.78;
+  max-width: 50ch; line-height: 1.5; margin-bottom: 3vmin;
+}
+.replay-btn {
+  font-family: 'Manrope', sans-serif; font-weight: 700;
+  font-size: clamp(12px, 1.6vmin, 16px);
+  letter-spacing: 0.05em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper);
+  border: none; padding: 1.4vmin 3vmin; border-radius: 999px;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 0.8vmin;
+  transition: transform 0.2s, background 0.2s;
+}
+.replay-btn:hover { transform: translateY(-2px); background: var(--accent); }
+
+/* ============== STAGE FRAME ============== */
+.stage-inner::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.3) 100%);
+  pointer-events: none; z-index: 5;
+}
+
+/* ============== BRAND ============== */
+.brand {
+  position: absolute; top: 2vmin; left: 2vmin; z-index: 40;
+  font-family: 'Bricolage Grotesque', serif; font-weight: 700;
+  font-size: clamp(10px, 1.3vmin, 14px);
+  letter-spacing: 0.18em; text-transform: uppercase;
+  color: rgba(251, 246, 236, 0.5);
+  opacity: 0; transition: opacity 0.6s ease;
+}
+.brand.visible { opacity: 1; }
+.brand .dot-mark { color: var(--gold); }
+
+/* ============== SPEECH LAYER ============== */
+#speechLayer { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+
+@media (max-width: 768px) {
+  .speech-bubble { font-size: clamp(10px, 2.4vmin, 13px); padding: 1.4vmin 1.8vmin; max-width: 36vmin; }
+  .narration { font-size: clamp(11px, 2.4vmin, 15px); padding: 1.2vmin 1.8vmin; }
+}
+</style>
+</head>
+<body>
+
+<div class="player">
+  <div class="stage">
+    <div class="stage-inner" id="stage">
+
+      <!-- ========== TITLE SCREEN ========== -->
+      <div class="title-screen" id="titleScreen">
+        <div class="title-orbits">
+          <div class="orbit o1"></div>
+          <div class="orbit o2"></div>
+          <div class="orbit o3"></div>
+        </div>
+        <svg class="title-mark" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="14" fill="#f0b542"/>
+          <circle cx="100" cy="100" r="22" fill="none" stroke="#f0b542" stroke-width="1" opacity="0.5"/>
+          <g transform="translate(100, 36)">
+            <ellipse cx="-8" cy="-2" rx="5" ry="14" fill="#e8e0d5"/>
+            <ellipse cx="8" cy="-2" rx="5" ry="14" fill="#e8e0d5"/>
+            <ellipse cx="-8" cy="-2" rx="2.5" ry="9" fill="#f4bfb8"/>
+            <ellipse cx="8" cy="-2" rx="2.5" ry="9" fill="#f4bfb8"/>
+            <circle cx="0" cy="14" r="14" fill="#e8e0d5"/>
+            <circle cx="-4" cy="13" r="1.6" fill="#1a1f2e"/>
+            <circle cx="4" cy="13" r="1.6" fill="#1a1f2e"/>
+            <ellipse cx="0" cy="18" rx="2.2" ry="1.4" fill="#f4bfb8"/>
+          </g>
+          <g transform="translate(164, 100)">
+            <circle cx="0" cy="0" r="20" fill="#8b5a2b"/>
+            <circle cx="0" cy="0" r="14" fill="#d4a560"/>
+            <circle cx="-5" cy="-2" r="1.6" fill="#1a1f2e"/>
+            <circle cx="5" cy="-2" r="1.6" fill="#1a1f2e"/>
+            <ellipse cx="0" cy="3" rx="2.5" ry="1.6" fill="#1a1f2e"/>
+          </g>
+          <g transform="translate(100, 164)">
+            <path d="M -10 -10 L -14 -16 L -8 -8 Z" fill="#e8845c"/>
+            <path d="M 10 -10 L 14 -16 L 8 -8 Z" fill="#e8845c"/>
+            <circle cx="0" cy="0" r="14" fill="#e8845c"/>
+            <circle cx="-4" cy="-2" r="1.6" fill="#1a1f2e"/>
+            <circle cx="4" cy="-2" r="1.6" fill="#1a1f2e"/>
+          </g>
+          <g transform="translate(36, 100)">
+            <circle cx="0" cy="0" r="16" fill="#6b5d8c"/>
+            <ellipse cx="0" cy="2" rx="10" ry="11" fill="#d4cce0"/>
+            <circle cx="-5" cy="-1" r="4.5" fill="#fbf6ec"/>
+            <circle cx="5" cy="-1" r="4.5" fill="#fbf6ec"/>
+            <circle cx="-5" cy="-1" r="2" fill="#1a1f2e"/>
+            <circle cx="5" cy="-1" r="2" fill="#1a1f2e"/>
+            <path d="M 0 4 L -2 7 L 2 7 Z" fill="#f0b542"/>
+          </g>
+          <circle cx="100" cy="100" r="50" fill="none" stroke="#f0b542" stroke-width="1" stroke-dasharray="4 4" opacity="0.4"/>
+        </svg>
+        <div class="title-eyebrow">Богино анимэйшн · 5 минут</div>
+        <h1 class="title-name">Нэг баг<br><span class="accent">— Нэг уур амьсгал</span></h1>
+        <p class="title-sub">Байгууллагын үйл ажиллагааны сэтгэл зүйн онцлогийг харуулсан сургалт-урам зориг өгөх анимэйшн зохиол</p>
+        <button class="start-btn" id="startBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          Анимэйшнийг эхлүүлэх
+        </button>
+        <div class="title-credits">Дипломын ажил · Сэтгэл судлал</div>
+      </div>
+
+      <!-- ========== BRAND ========== -->
+      <div class="brand" id="brand"><span class="dot-mark">●</span> Нэг баг</div>
+
+      <!-- ========== SCENE PROGRESS ========== -->
+      <div class="scene-progress" id="sceneProgress">
+        <div class="dot active" data-scene="1"></div>
+        <div class="dot" data-scene="2"></div>
+        <div class="dot" data-scene="3"></div>
+        <div class="dot" data-scene="4"></div>
+        <div class="dot" data-scene="5"></div>
+      </div>
+
+      <!-- ========== SCENE 1: New Employee ========== -->
+      <div class="scene" id="scene1">
+        <svg class="full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="0" width="1600" height="640" fill="#7d96b8"/>
+          <rect x="0" y="640" width="1600" height="260" fill="#3a4a64"/>
+          <line x1="0" y1="700" x2="1600" y2="700" stroke="#2c3a52" stroke-width="2" opacity="0.5"/>
+          <line x1="0" y1="780" x2="1600" y2="780" stroke="#2c3a52" stroke-width="2" opacity="0.4"/>
+          <rect x="120" y="120" width="280" height="200" fill="#a8c4dc" stroke="#1a1f2e" stroke-width="3"/>
+          <line x1="260" y1="120" x2="260" y2="320" stroke="#1a1f2e" stroke-width="2"/>
+          <line x1="120" y1="220" x2="400" y2="220" stroke="#1a1f2e" stroke-width="2"/>
+          <g opacity="0.3"><path d="M260 220 L 100 540 L 420 540 Z" fill="#ffd87a"/></g>
+          <rect x="1380" y="380" width="80" height="60" fill="#c89868"/>
+          <ellipse cx="1420" cy="350" rx="50" ry="40" fill="#6ba368"/>
+          <ellipse cx="1395" cy="320" rx="20" ry="35" fill="#7fb678" transform="rotate(-15 1395 320)"/>
+          <ellipse cx="1445" cy="320" rx="20" ry="35" fill="#7fb678" transform="rotate(15 1445 320)"/>
+          <circle cx="800" cy="220" r="50" fill="#fbf6ec" stroke="#1a1f2e" stroke-width="3"/>
+          <line x1="800" y1="220" x2="800" y2="190" stroke="#1a1f2e" stroke-width="3"/>
+          <line x1="800" y1="220" x2="822" y2="220" stroke="#1a1f2e" stroke-width="2"/>
+          <circle cx="800" cy="220" r="3" fill="#1a1f2e"/>
+          <rect x="60" y="380" width="140" height="280" fill="#5a4838" stroke="#1a1f2e" stroke-width="3"/>
+          <circle cx="180" cy="540" r="5" fill="#f0b542"/>
+          <rect x="500" y="540" width="220" height="100" fill="#8b6f4e"/>
+          <rect x="500" y="540" width="220" height="14" fill="#a08560"/>
+          <rect x="540" y="475" width="80" height="65" fill="#1a1f2e"/>
+          <rect x="545" y="480" width="70" height="50" fill="#3a5070"/>
+          <rect x="900" y="540" width="220" height="100" fill="#8b6f4e"/>
+          <rect x="900" y="540" width="220" height="14" fill="#a08560"/>
+          <rect x="940" y="475" width="80" height="65" fill="#1a1f2e"/>
+          <rect x="945" y="480" width="70" height="50" fill="#3a5070"/>
+        </svg>
+
+        <!-- Cat at desk -->
+        <div class="character" style="left: 32%; bottom: 30%; width: 7%;">
+          <svg viewBox="0 0 100 130" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="95" rx="32" ry="28" fill="#8a7f6e"/>
+            <circle cx="50" cy="55" r="28" fill="#8a7f6e"/>
+            <path d="M 28 38 L 22 18 L 38 32 Z" fill="#8a7f6e"/>
+            <path d="M 72 38 L 78 18 L 62 32 Z" fill="#8a7f6e"/>
+            <path d="M 30 34 L 28 24 L 35 30 Z" fill="#f4bfb8"/>
+            <path d="M 70 34 L 72 24 L 65 30 Z" fill="#f4bfb8"/>
+            <circle cx="42" cy="55" r="2.5" fill="#1a1f2e"/>
+            <circle cx="58" cy="55" r="2.5" fill="#1a1f2e"/>
+            <path d="M 47 62 L 53 62 L 50 66 Z" fill="#1a1f2e"/>
+          </svg>
+        </div>
+
+        <!-- Deer at desk -->
+        <div class="character" style="left: 60%; bottom: 30%; width: 7%;">
+          <svg viewBox="0 0 100 140" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="50" cy="100" rx="30" ry="28" fill="#c89868"/>
+            <circle cx="50" cy="60" r="26" fill="#c89868"/>
+            <ellipse cx="30" cy="42" rx="6" ry="14" fill="#c89868" transform="rotate(-25 30 42)"/>
+            <ellipse cx="70" cy="42" rx="6" ry="14" fill="#c89868" transform="rotate(25 70 42)"/>
+            <circle cx="42" cy="58" r="2.5" fill="#1a1f2e"/>
+            <circle cx="58" cy="58" r="2.5" fill="#1a1f2e"/>
+          </svg>
+        </div>
+
+        <!-- Sara (Fox) -->
+        <div class="character ch-sara" id="s1-sara" style="left: 70%; bottom: 12%; width: 14%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 30 220 Q 0 200 10 240 Q 20 260 50 250 Z" fill="#e8845c"/>
+            <ellipse cx="20" cy="245" rx="14" ry="10" fill="#fbf3e6"/>
+            <ellipse cx="100" cy="200" rx="55" ry="60" fill="#e8845c"/>
+            <ellipse cx="100" cy="220" rx="38" ry="40" fill="#fbf3e6"/>
+            <ellipse cx="58" cy="200" rx="12" ry="35" fill="#e8845c"/>
+            <ellipse cx="142" cy="200" rx="12" ry="35" fill="#e8845c"/>
+            <circle cx="155" cy="155" r="14" fill="#e8845c"/>
+            <circle cx="100" cy="100" r="55" fill="#e8845c"/>
+            <path d="M 60 70 L 50 30 L 80 60 Z" fill="#e8845c"/>
+            <path d="M 140 70 L 150 30 L 120 60 Z" fill="#e8845c"/>
+            <path d="M 62 64 L 58 42 L 74 60 Z" fill="#1a1f2e"/>
+            <path d="M 138 64 L 142 42 L 126 60 Z" fill="#1a1f2e"/>
+            <path d="M 70 110 Q 100 150 130 110 L 130 130 Q 100 145 70 130 Z" fill="#fbf3e6"/>
+            <path d="M 78 95 Q 84 90 90 95" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 110 95 Q 116 90 122 95" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="100" cy="118" rx="5" ry="3.5" fill="#1a1f2e"/>
+            <path d="M 88 130 Q 100 140 112 130" stroke="#1a1f2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="70" cy="120" rx="5" ry="3" fill="#e85d4d" opacity="0.4"/>
+            <ellipse cx="130" cy="120" rx="5" ry="3" fill="#e85d4d" opacity="0.4"/>
+          </svg>
+        </div>
+
+        <!-- Nomin (Owl) -->
+        <div class="character ch-nomin" id="s1-nomin" style="left: 45%; bottom: 12%; width: 13%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="200" rx="60" ry="65" fill="#6b5d8c"/>
+            <path d="M 50 180 Q 60 220 80 230 L 70 200 Q 55 190 50 180 Z" fill="#4f4569"/>
+            <path d="M 150 180 Q 140 220 120 230 L 130 200 Q 145 190 150 180 Z" fill="#4f4569"/>
+            <ellipse cx="100" cy="220" rx="40" ry="42" fill="#d4cce0"/>
+            <circle cx="100" cy="105" r="60" fill="#6b5d8c"/>
+            <path d="M 60 65 L 50 35 L 75 60 Z" fill="#6b5d8c"/>
+            <path d="M 140 65 L 150 35 L 125 60 Z" fill="#6b5d8c"/>
+            <ellipse cx="100" cy="115" rx="50" ry="44" fill="#d4cce0"/>
+            <circle cx="78" cy="100" r="22" fill="none" stroke="#1a1f2e" stroke-width="3"/>
+            <circle cx="122" cy="100" r="22" fill="none" stroke="#1a1f2e" stroke-width="3"/>
+            <line x1="98" y1="98" x2="102" y2="98" stroke="#1a1f2e" stroke-width="3"/>
+            <circle cx="78" cy="100" r="14" fill="#fbf6ec"/>
+            <circle cx="122" cy="100" r="14" fill="#fbf6ec"/>
+            <circle cx="78" cy="100" r="5" fill="#1a1f2e"/>
+            <circle cx="122" cy="100" r="5" fill="#1a1f2e"/>
+            <circle cx="80" cy="98" r="1.5" fill="#fbf6ec"/>
+            <circle cx="124" cy="98" r="1.5" fill="#fbf6ec"/>
+            <path d="M 100 130 L 90 145 L 110 145 Z" fill="#f0b542"/>
+            <ellipse cx="40" cy="180" rx="14" ry="22" fill="#6b5d8c" transform="rotate(-30 40 180)"/>
+          </svg>
+        </div>
+
+        <!-- Bold (Rabbit) -->
+        <div class="character ch-bold" id="s1-bold" style="left: 8%; bottom: 12%; width: 13%; opacity: 0;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="210" rx="50" ry="55" fill="#e8e0d5"/>
+            <ellipse cx="100" cy="225" rx="32" ry="35" fill="#fbf6ec"/>
+            <ellipse cx="60" cy="210" rx="11" ry="32" fill="#e8e0d5"/>
+            <ellipse cx="140" cy="210" rx="11" ry="32" fill="#e8e0d5"/>
+            <circle cx="58" cy="240" r="10" fill="#e8e0d5"/>
+            <circle cx="142" cy="240" r="10" fill="#e8e0d5"/>
+            <path d="M 100 165 L 92 175 L 95 195 L 100 200 L 105 195 L 108 175 Z" fill="#3a5070"/>
+            <circle cx="100" cy="110" r="55" fill="#e8e0d5"/>
+            <ellipse cx="78" cy="50" rx="13" ry="40" fill="#e8e0d5" transform="rotate(-8 78 50)"/>
+            <ellipse cx="122" cy="55" rx="13" ry="38" fill="#e8e0d5" transform="rotate(20 122 55)"/>
+            <ellipse cx="78" cy="50" rx="6" ry="28" fill="#f4bfb8" transform="rotate(-8 78 50)"/>
+            <ellipse cx="122" cy="55" rx="6" ry="26" fill="#f4bfb8" transform="rotate(20 122 55)"/>
+            <ellipse cx="80" cy="105" rx="5" ry="6" fill="#1a1f2e"/>
+            <ellipse cx="120" cy="105" rx="5" ry="6" fill="#1a1f2e"/>
+            <circle cx="82" cy="103" r="1.6" fill="#fbf6ec"/>
+            <circle cx="122" cy="103" r="1.6" fill="#fbf6ec"/>
+            <path d="M 70 92 L 88 88" stroke="#1a1f2e" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 130 92 L 112 88" stroke="#1a1f2e" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 95 120 Q 100 117 105 120 Q 100 124 95 120 Z" fill="#f4bfb8"/>
+            <path d="M 92 132 Q 100 130 108 132" stroke="#1a1f2e" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <ellipse cx="68" cy="125" rx="6" ry="4" fill="#e85d4d" opacity="0.3"/>
+            <ellipse cx="132" cy="125" rx="6" ry="4" fill="#e85d4d" opacity="0.3"/>
+          </svg>
+          <div class="stress-cloud" id="boldStress">
+            <svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+              <ellipse cx="60" cy="60" rx="35" ry="22" fill="#5a6478"/>
+              <ellipse cx="100" cy="50" rx="40" ry="28" fill="#6e7a90"/>
+              <ellipse cx="140" cy="60" rx="32" ry="22" fill="#5a6478"/>
+              <ellipse cx="80" cy="40" rx="22" ry="14" fill="#7d8aa0"/>
+              <text x="100" y="58" font-family="Bricolage Grotesque" font-weight="800" font-size="28" fill="#fbf6ec" text-anchor="middle">?!</text>
+              <path d="M 95 75 L 100 88 L 108 85 L 100 100 L 105 92" stroke="#f0b542" stroke-width="2.5" fill="#f0b542" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="scene-title">
+          <div class="num">Үзэгдэл 01</div>
+          <div class="label">Шинэ ажилтан</div>
+        </div>
+      </div>
+
+      <!-- ========== SCENE 2: Stress & Pressure ========== -->
+      <div class="scene" id="scene2">
+        <svg class="full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="0" width="1600" height="640" fill="#3a3145"/>
+          <rect x="0" y="640" width="1600" height="260" fill="#1f1929"/>
+          <radialGradient id="tenseLight" cx="0.5" cy="0" r="0.8">
+            <stop offset="0" stop-color="#e85d4d" stop-opacity="0.3"/>
+            <stop offset="1" stop-color="#e85d4d" stop-opacity="0"/>
+          </radialGradient>
+          <rect x="0" y="0" width="1600" height="500" fill="url(#tenseLight)"/>
+          <g>
+            <rect x="200" y="540" width="220" height="100" fill="#5a4838"/>
+            <rect x="200" y="540" width="220" height="14" fill="#7a6248"/>
+            <rect x="240" y="475" width="80" height="65" fill="#1a1f2e"/>
+            <rect x="245" y="480" width="70" height="50" fill="#5a3030"/>
+          </g>
+          <g>
+            <rect x="600" y="540" width="220" height="100" fill="#5a4838"/>
+            <rect x="600" y="540" width="220" height="14" fill="#7a6248"/>
+            <rect x="640" y="475" width="80" height="65" fill="#1a1f2e"/>
+            <rect x="645" y="480" width="70" height="50" fill="#5a3030"/>
+          </g>
+          <g>
+            <rect x="1000" y="540" width="220" height="100" fill="#5a4838"/>
+            <rect x="1000" y="540" width="220" height="14" fill="#7a6248"/>
+            <rect x="1040" y="475" width="80" height="65" fill="#1a1f2e"/>
+            <rect x="1045" y="480" width="70" height="50" fill="#5a3030"/>
+          </g>
+          <circle cx="800" cy="180" r="55" fill="#fbf6ec" stroke="#1a1f2e" stroke-width="3"/>
+          <line x1="800" y1="180" x2="800" y2="135" stroke="#e85d4d" stroke-width="4"/>
+          <line x1="800" y1="180" x2="830" y2="195" stroke="#1a1f2e" stroke-width="3"/>
+          <circle cx="800" cy="180" r="4" fill="#1a1f2e"/>
+        </svg>
+        <div class="notif-pop" id="notif1" style="top: 18%; left: 22%;">📧 Шинэ имэйл</div>
+        <div class="notif-pop" id="notif2" style="top: 24%; left: 60%;">💬 Чат</div>
+        <div class="notif-pop" id="notif3" style="top: 14%; left: 78%;">⏰ Цаг!</div>
+        <div class="notif-pop" id="notif4" style="top: 30%; left: 42%;">🔔 Сэрэмжлүүлэг</div>
+
+        <!-- Lion (Director) -->
+        <div class="character ch-lion" id="s2-lion" style="left: 5%; bottom: 12%; width: 18%;">
+          <svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="120" cy="230" rx="68" ry="70" fill="#1a1f2e"/>
+            <path d="M 120 175 L 110 195 L 115 235 L 120 250 L 125 235 L 130 195 Z" fill="#e85d4d"/>
+            <rect x="113" y="175" width="14" height="8" fill="#a73d30"/>
+            <circle cx="120" cy="120" r="62" fill="#d4a560"/>
+            <circle cx="60" cy="100" r="22" fill="#8b5a2b"/>
+            <circle cx="60" cy="140" r="22" fill="#8b5a2b"/>
+            <circle cx="180" cy="100" r="22" fill="#8b5a2b"/>
+            <circle cx="180" cy="140" r="22" fill="#8b5a2b"/>
+            <circle cx="65" cy="170" r="20" fill="#8b5a2b"/>
+            <circle cx="175" cy="170" r="20" fill="#8b5a2b"/>
+            <circle cx="80" cy="60" r="20" fill="#8b5a2b"/>
+            <circle cx="160" cy="60" r="20" fill="#8b5a2b"/>
+            <circle cx="120" cy="48" r="22" fill="#8b5a2b"/>
+            <circle cx="100" cy="42" r="18" fill="#a06535"/>
+            <circle cx="140" cy="42" r="18" fill="#a06535"/>
+            <circle cx="120" cy="125" r="50" fill="#d4a560"/>
+            <ellipse cx="120" cy="140" rx="35" ry="28" fill="#e8c084"/>
+            <ellipse cx="100" cy="115" rx="6" ry="7" fill="#1a1f2e"/>
+            <ellipse cx="140" cy="115" rx="6" ry="7" fill="#1a1f2e"/>
+            <path d="M 88 100 L 110 108" stroke="#1a1f2e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 152 100 L 130 108" stroke="#1a1f2e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 110 138 L 130 138 L 120 148 Z" fill="#1a1f2e"/>
+            <path d="M 105 162 Q 120 158 135 162" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="195" cy="220" rx="14" ry="40" fill="#1a1f2e" transform="rotate(45 195 220)"/>
+            <circle cx="225" cy="190" r="14" fill="#d4a560"/>
+            <ellipse cx="240" cy="180" rx="5" ry="15" fill="#d4a560" transform="rotate(45 240 180)"/>
+          </svg>
+        </div>
+
+        <!-- Fox (Sara) calm -->
+        <div class="character ch-sara2" id="s2-sara" style="left: 65%; bottom: 12%; width: 14%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="200" rx="55" ry="60" fill="#e8845c"/>
+            <ellipse cx="100" cy="220" rx="38" ry="40" fill="#fbf3e6"/>
+            <ellipse cx="58" cy="200" rx="12" ry="35" fill="#e8845c"/>
+            <ellipse cx="142" cy="200" rx="12" ry="35" fill="#e8845c"/>
+            <circle cx="100" cy="100" r="55" fill="#e8845c"/>
+            <path d="M 60 70 L 50 30 L 80 60 Z" fill="#e8845c"/>
+            <path d="M 140 70 L 150 30 L 120 60 Z" fill="#e8845c"/>
+            <path d="M 62 64 L 58 42 L 74 60 Z" fill="#1a1f2e"/>
+            <path d="M 138 64 L 142 42 L 126 60 Z" fill="#1a1f2e"/>
+            <path d="M 70 110 Q 100 150 130 110 L 130 130 Q 100 145 70 130 Z" fill="#fbf3e6"/>
+            <ellipse cx="84" cy="98" rx="4" ry="5" fill="#1a1f2e"/>
+            <ellipse cx="116" cy="98" rx="4" ry="5" fill="#1a1f2e"/>
+            <ellipse cx="100" cy="118" rx="5" ry="3.5" fill="#1a1f2e"/>
+            <path d="M 88 130 Q 100 138 112 130" stroke="#1a1f2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Bold (panicking) -->
+        <div class="character ch-bold2 shaking" id="s2-bold" style="left: 38%; bottom: 12%; width: 13%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="210" rx="50" ry="55" fill="#e8e0d5"/>
+            <ellipse cx="100" cy="225" rx="32" ry="35" fill="#fbf6ec"/>
+            <ellipse cx="55" cy="170" rx="11" ry="32" fill="#e8e0d5" transform="rotate(-30 55 170)"/>
+            <ellipse cx="145" cy="170" rx="11" ry="32" fill="#e8e0d5" transform="rotate(30 145 170)"/>
+            <circle cx="38" cy="148" r="11" fill="#e8e0d5"/>
+            <circle cx="162" cy="148" r="11" fill="#e8e0d5"/>
+            <path d="M 100 165 L 92 175 L 95 195 L 100 200 L 105 195 L 108 175 Z" fill="#3a5070"/>
+            <circle cx="100" cy="110" r="55" fill="#e8e0d5"/>
+            <ellipse cx="78" cy="50" rx="13" ry="40" fill="#e8e0d5" transform="rotate(-12 78 50)"/>
+            <ellipse cx="122" cy="50" rx="13" ry="40" fill="#e8e0d5" transform="rotate(12 122 50)"/>
+            <ellipse cx="78" cy="50" rx="6" ry="28" fill="#f4bfb8" transform="rotate(-12 78 50)"/>
+            <ellipse cx="122" cy="50" rx="6" ry="28" fill="#f4bfb8" transform="rotate(12 122 50)"/>
+            <circle cx="80" cy="105" r="8" fill="#fbf6ec"/>
+            <circle cx="120" cy="105" r="8" fill="#fbf6ec"/>
+            <circle cx="80" cy="105" r="5" fill="#1a1f2e"/>
+            <circle cx="120" cy="105" r="5" fill="#1a1f2e"/>
+            <circle cx="82" cy="103" r="1.5" fill="#fbf6ec"/>
+            <circle cx="122" cy="103" r="1.5" fill="#fbf6ec"/>
+            <path d="M 68 88 L 88 92" stroke="#1a1f2e" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 132 88 L 112 92" stroke="#1a1f2e" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M 95 120 Q 100 117 105 120 Q 100 124 95 120 Z" fill="#f4bfb8"/>
+            <ellipse cx="100" cy="135" rx="6" ry="4" fill="#1a1f2e"/>
+            <path d="M 50 80 Q 48 90 52 92 Q 56 90 50 80 Z" fill="#5fb8e3"/>
+            <path d="M 155 90 Q 153 100 157 102 Q 161 100 155 90 Z" fill="#5fb8e3"/>
+          </svg>
+        </div>
+
+        <div class="scene-title">
+          <div class="num">Үзэгдэл 02</div>
+          <div class="label">Стресс ба дарамт</div>
+        </div>
+      </div>
+
+      <!-- ========== SCENE 3: Communication Issues ========== -->
+      <div class="scene" id="scene3">
+        <svg class="full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="0" width="1600" height="640" fill="#5a4a72"/>
+          <rect x="0" y="640" width="1600" height="260" fill="#322848"/>
+          <path d="M 800 100 L 790 200 L 810 300 L 795 400 L 805 500 L 798 640" stroke="#e85d4d" stroke-width="3" fill="none" opacity="0.5" stroke-linejoin="bevel"/>
+        </svg>
+
+        <div id="phoneIcon" style="position: absolute; top: 12%; left: 50%; transform: translateX(-50%); width: 12%;">
+          <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <g id="phoneLeft">
+              <rect x="20" y="60" width="80" height="80" rx="14" fill="#1a1f2e"/>
+              <rect x="32" y="72" width="56" height="56" rx="6" fill="#5a3030"/>
+              <path d="M 40 100 Q 60 80 80 100" stroke="#e85d4d" stroke-width="3" fill="none"/>
+              <text x="60" y="115" font-family="Bricolage Grotesque" font-size="18" font-weight="800" fill="#fbf6ec" text-anchor="middle">!</text>
+            </g>
+            <g id="phoneRight">
+              <rect x="100" y="60" width="80" height="80" rx="14" fill="#1a1f2e"/>
+              <rect x="112" y="72" width="56" height="56" rx="6" fill="#5a3030"/>
+              <text x="140" y="115" font-family="Bricolage Grotesque" font-size="18" font-weight="800" fill="#fbf6ec" text-anchor="middle">?</text>
+            </g>
+            <path id="crackLine" d="M 100 50 L 95 80 L 105 110 L 95 140 L 100 160" stroke="#e85d4d" stroke-width="3" fill="none" stroke-linejoin="bevel"/>
+          </svg>
+        </div>
+
+        <!-- Panda -->
+        <div class="character" id="s3-panda" style="left: 12%; bottom: 12%; width: 14%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="210" rx="55" ry="60" fill="#fbf6ec"/>
+            <ellipse cx="58" cy="180" rx="14" ry="35" fill="#1a1f2e" transform="rotate(-20 58 180)"/>
+            <ellipse cx="142" cy="180" rx="14" ry="35" fill="#1a1f2e" transform="rotate(20 142 180)"/>
+            <circle cx="42" cy="160" r="14" fill="#1a1f2e"/>
+            <circle cx="158" cy="160" r="14" fill="#1a1f2e"/>
+            <path d="M 50 180 Q 100 200 150 180 L 145 220 Q 100 230 55 220 Z" fill="#1a1f2e"/>
+            <circle cx="100" cy="105" r="60" fill="#fbf6ec"/>
+            <circle cx="55" cy="55" r="20" fill="#1a1f2e"/>
+            <circle cx="145" cy="55" r="20" fill="#1a1f2e"/>
+            <ellipse cx="78" cy="100" rx="14" ry="18" fill="#1a1f2e" transform="rotate(-20 78 100)"/>
+            <ellipse cx="122" cy="100" rx="14" ry="18" fill="#1a1f2e" transform="rotate(20 122 100)"/>
+            <circle cx="78" cy="100" r="4" fill="#fbf6ec"/>
+            <circle cx="122" cy="100" r="4" fill="#fbf6ec"/>
+            <path d="M 64 80 L 88 88" stroke="#1a1f2e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 136 80 L 112 88" stroke="#1a1f2e" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="100" cy="120" rx="6" ry="4" fill="#1a1f2e"/>
+            <path d="M 88 138 Q 100 132 112 138" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Cat -->
+        <div class="character" id="s3-cat" style="right: 12%; bottom: 12%; width: 14%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="200" rx="55" ry="60" fill="#7a6e88"/>
+            <ellipse cx="100" cy="215" rx="38" ry="40" fill="#a8a0b8"/>
+            <ellipse cx="58" cy="180" rx="13" ry="35" fill="#7a6e88" transform="rotate(15 58 180)"/>
+            <ellipse cx="142" cy="180" rx="13" ry="35" fill="#7a6e88" transform="rotate(-15 142 180)"/>
+            <circle cx="100" cy="100" r="55" fill="#7a6e88"/>
+            <path d="M 58 60 L 50 24 L 80 50 Z" fill="#7a6e88"/>
+            <path d="M 142 60 L 150 24 L 120 50 Z" fill="#7a6e88"/>
+            <path d="M 60 56 L 56 32 L 72 50 Z" fill="#f4bfb8"/>
+            <path d="M 140 56 L 144 32 L 128 50 Z" fill="#f4bfb8"/>
+            <ellipse cx="82" cy="98" rx="6" ry="8" fill="#fbf6ec"/>
+            <ellipse cx="118" cy="98" rx="6" ry="8" fill="#fbf6ec"/>
+            <ellipse cx="82" cy="98" rx="2.5" ry="6" fill="#1a1f2e"/>
+            <ellipse cx="118" cy="98" rx="2.5" ry="6" fill="#1a1f2e"/>
+            <path d="M 64 80 L 90 88" stroke="#1a1f2e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 136 80 L 110 88" stroke="#1a1f2e" stroke-width="4" stroke-linecap="round"/>
+            <path d="M 96 116 L 104 116 L 100 122 Z" fill="#1a1f2e"/>
+            <path d="M 88 134 Q 100 128 112 134" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Owl Nomin mediating -->
+        <div class="character" id="s3-nomin" style="left: 40%; bottom: 12%; width: 14%; opacity: 0;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="200" rx="60" ry="65" fill="#6b5d8c"/>
+            <path d="M 50 180 Q 60 220 80 230 L 70 200 Q 55 190 50 180 Z" fill="#4f4569"/>
+            <path d="M 150 180 Q 140 220 120 230 L 130 200 Q 145 190 150 180 Z" fill="#4f4569"/>
+            <ellipse cx="100" cy="220" rx="40" ry="42" fill="#d4cce0"/>
+            <circle cx="100" cy="105" r="60" fill="#6b5d8c"/>
+            <path d="M 60 65 L 50 35 L 75 60 Z" fill="#6b5d8c"/>
+            <path d="M 140 65 L 150 35 L 125 60 Z" fill="#6b5d8c"/>
+            <ellipse cx="100" cy="115" rx="50" ry="44" fill="#d4cce0"/>
+            <circle cx="78" cy="100" r="22" fill="none" stroke="#1a1f2e" stroke-width="3"/>
+            <circle cx="122" cy="100" r="22" fill="none" stroke="#1a1f2e" stroke-width="3"/>
+            <line x1="98" y1="98" x2="102" y2="98" stroke="#1a1f2e" stroke-width="3"/>
+            <circle cx="78" cy="100" r="14" fill="#fbf6ec"/>
+            <circle cx="122" cy="100" r="14" fill="#fbf6ec"/>
+            <circle cx="78" cy="100" r="5" fill="#1a1f2e"/>
+            <circle cx="122" cy="100" r="5" fill="#1a1f2e"/>
+            <path d="M 100 130 L 90 145 L 110 145 Z" fill="#f0b542"/>
+            <ellipse cx="40" cy="190" rx="15" ry="30" fill="#6b5d8c" transform="rotate(-25 40 190)"/>
+            <ellipse cx="160" cy="190" rx="15" ry="30" fill="#6b5d8c" transform="rotate(25 160 190)"/>
+          </svg>
+        </div>
+
+        <div class="scene-title">
+          <div class="num">Үзэгдэл 03</div>
+          <div class="label">Харилцааны асуудал</div>
+        </div>
+      </div>
+
+      <!-- ========== SCENE 4: Positive Atmosphere ========== -->
+      <div class="scene" id="scene4">
+        <svg class="full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="0" width="1600" height="640" fill="#fbe79a"/>
+          <rect x="0" y="640" width="1600" height="260" fill="#e8a050"/>
+          <rect x="120" y="100" width="320" height="220" fill="#a8d8e8" stroke="#1a1f2e" stroke-width="3"/>
+          <linearGradient id="sunBeam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd87a"/>
+            <stop offset="1" stop-color="#a8d8e8"/>
+          </linearGradient>
+          <rect x="120" y="100" width="320" height="220" fill="url(#sunBeam)" opacity="0.7"/>
+          <line x1="280" y1="100" x2="280" y2="320" stroke="#1a1f2e" stroke-width="2"/>
+          <line x1="120" y1="210" x2="440" y2="210" stroke="#1a1f2e" stroke-width="2"/>
+          <g opacity="0.5"><path d="M 280 210 L 100 540 L 460 540 Z" fill="#ffd87a"/></g>
+          <ellipse cx="1450" cy="380" rx="60" ry="50" fill="#7fb678"/>
+          <ellipse cx="1410" cy="340" rx="22" ry="40" fill="#9ad490" transform="rotate(-15 1410 340)"/>
+          <ellipse cx="1490" cy="340" rx="22" ry="40" fill="#9ad490" transform="rotate(15 1490 340)"/>
+          <rect x="1410" y="400" width="80" height="70" fill="#c89868"/>
+          <text x="600" y="180" font-size="40" fill="#e85d4d" opacity="0.7">♥</text>
+          <text x="900" y="220" font-size="32" fill="#e85d4d" opacity="0.6">♥</text>
+          <text x="1180" y="160" font-size="36" fill="#e85d4d" opacity="0.7">♥</text>
+          <ellipse cx="800" cy="700" rx="280" ry="40" fill="#5a4838"/>
+          <ellipse cx="800" cy="690" rx="280" ry="40" fill="#7a6248"/>
+          <g transform="translate(680, 660)">
+            <rect x="0" y="0" width="40" height="50" rx="6" fill="#fbf6ec"/>
+            <ellipse cx="20" cy="0" rx="20" ry="6" fill="#7a4a30"/>
+            <path d="M 40 12 Q 55 12 55 25 Q 55 38 40 38" stroke="#fbf6ec" stroke-width="4" fill="none"/>
+            <path d="M 12 -12 Q 8 -22 14 -28" stroke="#fbf6ec" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+            <path d="M 22 -12 Q 18 -22 24 -28" stroke="#fbf6ec" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+          </g>
+          <g transform="translate(880, 660)">
+            <rect x="0" y="0" width="40" height="50" rx="6" fill="#fbf6ec"/>
+            <ellipse cx="20" cy="0" rx="20" ry="6" fill="#7a4a30"/>
+            <path d="M 40 12 Q 55 12 55 25 Q 55 38 40 38" stroke="#fbf6ec" stroke-width="4" fill="none"/>
+            <path d="M 12 -12 Q 8 -22 14 -28" stroke="#fbf6ec" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+            <path d="M 22 -12 Q 18 -22 24 -28" stroke="#fbf6ec" stroke-width="2" fill="none" stroke-linecap="round" opacity="0.7"/>
+          </g>
+          <circle cx="800" cy="680" r="40" fill="#fbf6ec"/>
+          <circle cx="800" cy="680" r="28" fill="#f4bfb8"/>
+          <circle cx="800" cy="680" r="10" fill="#fbe79a"/>
+        </svg>
+
+        <!-- Lion (smiling) -->
+        <div class="character ch-lion-happy" id="s4-lion" style="left: 8%; bottom: 12%; width: 16%;">
+          <svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="120" cy="230" rx="68" ry="70" fill="#1a1f2e"/>
+            <path d="M 120 175 L 110 195 L 115 235 L 120 250 L 125 235 L 130 195 Z" fill="#e85d4d"/>
+            <circle cx="120" cy="120" r="62" fill="#d4a560"/>
+            <circle cx="60" cy="100" r="22" fill="#8b5a2b"/>
+            <circle cx="60" cy="140" r="22" fill="#8b5a2b"/>
+            <circle cx="180" cy="100" r="22" fill="#8b5a2b"/>
+            <circle cx="180" cy="140" r="22" fill="#8b5a2b"/>
+            <circle cx="65" cy="170" r="20" fill="#8b5a2b"/>
+            <circle cx="175" cy="170" r="20" fill="#8b5a2b"/>
+            <circle cx="80" cy="60" r="20" fill="#8b5a2b"/>
+            <circle cx="160" cy="60" r="20" fill="#8b5a2b"/>
+            <circle cx="120" cy="48" r="22" fill="#8b5a2b"/>
+            <circle cx="100" cy="42" r="18" fill="#a06535"/>
+            <circle cx="140" cy="42" r="18" fill="#a06535"/>
+            <circle cx="120" cy="125" r="50" fill="#d4a560"/>
+            <ellipse cx="120" cy="140" rx="35" ry="28" fill="#e8c084"/>
+            <path d="M 92 115 Q 100 108 108 115" stroke="#1a1f2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 132 115 Q 140 108 148 115" stroke="#1a1f2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 110 138 L 130 138 L 120 148 Z" fill="#1a1f2e"/>
+            <path d="M 95 158 Q 120 175 145 158" stroke="#1a1f2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <rect x="180" y="200" width="28" height="36" rx="4" fill="#fbf6ec"/>
+            <ellipse cx="194" cy="200" rx="14" ry="4" fill="#7a4a30"/>
+          </svg>
+        </div>
+
+        <!-- Owl Nomin (happy) -->
+        <div class="character ch-nomin-happy" id="s4-nomin" style="left: 28%; bottom: 12%; width: 13%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="200" rx="60" ry="65" fill="#6b5d8c"/>
+            <ellipse cx="100" cy="220" rx="40" ry="42" fill="#d4cce0"/>
+            <circle cx="100" cy="105" r="60" fill="#6b5d8c"/>
+            <path d="M 60 65 L 50 35 L 75 60 Z" fill="#6b5d8c"/>
+            <path d="M 140 65 L 150 35 L 125 60 Z" fill="#6b5d8c"/>
+            <ellipse cx="100" cy="115" rx="50" ry="44" fill="#d4cce0"/>
+            <circle cx="78" cy="100" r="22" fill="none" stroke="#1a1f2e" stroke-width="3"/>
+            <circle cx="122" cy="100" r="22" fill="none" stroke="#1a1f2e" stroke-width="3"/>
+            <line x1="98" y1="98" x2="102" y2="98" stroke="#1a1f2e" stroke-width="3"/>
+            <path d="M 70 100 Q 78 92 86 100" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 114 100 Q 122 92 130 100" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 100 130 L 90 145 L 110 145 Z" fill="#f0b542"/>
+            <path d="M 86 158 Q 100 168 114 158" stroke="#1a1f2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Fox Sara (happy) -->
+        <div class="character ch-sara-happy bobbing" id="s4-sara" style="left: 50%; bottom: 12%; width: 13%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <path d="M 30 220 Q 0 200 10 240 Q 20 260 50 250 Z" fill="#e8845c"/>
+            <ellipse cx="20" cy="245" rx="14" ry="10" fill="#fbf3e6"/>
+            <ellipse cx="100" cy="200" rx="55" ry="60" fill="#e8845c"/>
+            <ellipse cx="100" cy="220" rx="38" ry="40" fill="#fbf3e6"/>
+            <ellipse cx="58" cy="200" rx="12" ry="35" fill="#e8845c"/>
+            <ellipse cx="142" cy="200" rx="12" ry="35" fill="#e8845c"/>
+            <circle cx="100" cy="100" r="55" fill="#e8845c"/>
+            <path d="M 60 70 L 50 30 L 80 60 Z" fill="#e8845c"/>
+            <path d="M 140 70 L 150 30 L 120 60 Z" fill="#e8845c"/>
+            <path d="M 62 64 L 58 42 L 74 60 Z" fill="#1a1f2e"/>
+            <path d="M 138 64 L 142 42 L 126 60 Z" fill="#1a1f2e"/>
+            <path d="M 70 110 Q 100 150 130 110 L 130 130 Q 100 145 70 130 Z" fill="#fbf3e6"/>
+            <path d="M 78 92 Q 84 86 90 92" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 110 92 Q 116 86 122 92" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="100" cy="118" rx="5" ry="3.5" fill="#1a1f2e"/>
+            <path d="M 84 130 Q 100 144 116 130" stroke="#1a1f2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="70" cy="120" rx="5" ry="3" fill="#e85d4d" opacity="0.5"/>
+            <ellipse cx="130" cy="120" rx="5" ry="3" fill="#e85d4d" opacity="0.5"/>
+          </svg>
+        </div>
+
+        <!-- Bold (happy) -->
+        <div class="character ch-bold-happy" id="s4-bold" style="left: 70%; bottom: 12%; width: 13%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="210" rx="50" ry="55" fill="#e8e0d5"/>
+            <ellipse cx="100" cy="225" rx="32" ry="35" fill="#fbf6ec"/>
+            <ellipse cx="50" cy="160" rx="11" ry="32" fill="#e8e0d5" transform="rotate(-45 50 160)"/>
+            <ellipse cx="150" cy="160" rx="11" ry="32" fill="#e8e0d5" transform="rotate(45 150 160)"/>
+            <circle cx="32" cy="135" r="11" fill="#e8e0d5"/>
+            <circle cx="168" cy="135" r="11" fill="#e8e0d5"/>
+            <path d="M 100 165 L 92 175 L 95 195 L 100 200 L 105 195 L 108 175 Z" fill="#3a5070"/>
+            <circle cx="100" cy="110" r="55" fill="#e8e0d5"/>
+            <ellipse cx="78" cy="48" rx="13" ry="42" fill="#e8e0d5"/>
+            <ellipse cx="122" cy="48" rx="13" ry="42" fill="#e8e0d5"/>
+            <ellipse cx="78" cy="48" rx="6" ry="30" fill="#f4bfb8"/>
+            <ellipse cx="122" cy="48" rx="6" ry="30" fill="#f4bfb8"/>
+            <path d="M 72 102 Q 80 96 88 102" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 112 102 Q 120 96 128 102" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 95 120 Q 100 117 105 120 Q 100 124 95 120 Z" fill="#f4bfb8"/>
+            <path d="M 86 132 Q 100 148 114 132 Q 100 142 86 132 Z" fill="#1a1f2e"/>
+            <rect x="94" y="135" width="12" height="6" fill="#fbf6ec"/>
+            <ellipse cx="65" cy="125" rx="7" ry="4" fill="#e85d4d" opacity="0.5"/>
+            <ellipse cx="135" cy="125" rx="7" ry="4" fill="#e85d4d" opacity="0.5"/>
+          </svg>
+        </div>
+
+        <div class="scene-title">
+          <div class="num">Үзэгдэл 04</div>
+          <div class="label">Эерэг уур амьсгал</div>
+        </div>
+      </div>
+
+      <!-- ========== SCENE 5: Success ========== -->
+      <div class="scene" id="scene5">
+        <svg class="full" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+          <radialGradient id="sunburst" cx="0.5" cy="0.55" r="0.7">
+            <stop offset="0" stop-color="#ffe9a8"/>
+            <stop offset="0.6" stop-color="#ffae42"/>
+            <stop offset="1" stop-color="#e85d4d"/>
+          </radialGradient>
+          <rect x="0" y="0" width="1600" height="900" fill="url(#sunburst)"/>
+          <g opacity="0.25">
+            <polygon points="800,450 0,0 0,200" fill="#ffd87a"/>
+            <polygon points="800,450 1600,0 1600,200" fill="#ffd87a"/>
+            <polygon points="800,450 0,400 0,600" fill="#ffd87a"/>
+            <polygon points="800,450 1600,400 1600,600" fill="#ffd87a"/>
+            <polygon points="800,450 200,0 600,0" fill="#fff5d4"/>
+            <polygon points="800,450 1000,0 1400,0" fill="#fff5d4"/>
+          </g>
+          <rect x="200" y="640" width="1200" height="260" fill="#a85025" opacity="0.35"/>
+          <g>
+            <rect x="200" y="80" width="14" height="22" fill="#e85d4d" transform="rotate(15 207 91)"/>
+            <rect x="400" y="120" width="14" height="22" fill="#5fb8e3" transform="rotate(-25 407 131)"/>
+            <rect x="700" y="60" width="14" height="22" fill="#6ba368" transform="rotate(40 707 71)"/>
+            <rect x="1000" y="100" width="14" height="22" fill="#f0b542" transform="rotate(-15 1007 111)"/>
+            <rect x="1300" y="80" width="14" height="22" fill="#e85d4d" transform="rotate(60 1307 91)"/>
+            <rect x="300" y="200" width="14" height="22" fill="#6ba368" transform="rotate(80 307 211)"/>
+            <rect x="1200" y="240" width="14" height="22" fill="#5fb8e3" transform="rotate(-40 1207 251)"/>
+            <circle cx="500" cy="180" r="8" fill="#ffd87a"/>
+            <circle cx="900" cy="160" r="8" fill="#e85d4d"/>
+            <circle cx="1100" cy="200" r="8" fill="#fbf6ec"/>
+          </g>
+        </svg>
+
+        <div id="successBanner" style="position:absolute;top:12%;left:50%;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity 0.8s ease;">
+          <div style="font-family:'Bricolage Grotesque',serif;font-weight:800;font-size:clamp(40px,8vmin,120px);color:#fbf6ec;line-height:1;letter-spacing:0.04em;text-shadow:0 6px 0 #a73d30,0 14px 32px rgba(0,0,0,0.3);">SUCCESS!</div>
+          <div style="font-family:'Bricolage Grotesque',serif;font-weight:700;font-size:clamp(18px,2.6vmin,28px);color:#1a1f2e;margin-top:1vmin;letter-spacing:0.06em;">— Амжилт —</div>
+        </div>
+        <div id="confettiLayer" style="position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:8;"></div>
+
+        <!-- Owl -->
+        <div class="character" id="s5-nomin" style="left: 20%; bottom: 10%; width: 12%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="200" rx="60" ry="65" fill="#6b5d8c"/>
+            <ellipse cx="100" cy="220" rx="40" ry="42" fill="#d4cce0"/>
+            <circle cx="100" cy="105" r="60" fill="#6b5d8c"/>
+            <path d="M 60 65 L 50 35 L 75 60 Z" fill="#6b5d8c"/>
+            <path d="M 140 65 L 150 35 L 125 60 Z" fill="#6b5d8c"/>
+            <ellipse cx="100" cy="115" rx="50" ry="44" fill="#d4cce0"/>
+            <circle cx="78" cy="100" r="22" fill="none" stroke="#1a1f2e" stroke-width="3"/>
+            <circle cx="122" cy="100" r="22" fill="none" stroke="#1a1f2e" stroke-width="3"/>
+            <line x1="98" y1="98" x2="102" y2="98" stroke="#1a1f2e" stroke-width="3"/>
+            <path d="M 70 100 Q 78 92 86 100" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 114 100 Q 122 92 130 100" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 100 130 L 90 145 L 110 145 Z" fill="#f0b542"/>
+            <path d="M 86 158 Q 100 168 114 158" stroke="#1a1f2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Lion with trophy -->
+        <div class="character" id="s5-lion" style="left: 35%; bottom: 10%; width: 16%;">
+          <svg viewBox="0 0 240 320" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="120" cy="230" rx="68" ry="70" fill="#1a1f2e"/>
+            <path d="M 120 175 L 110 195 L 115 235 L 120 250 L 125 235 L 130 195 Z" fill="#e85d4d"/>
+            <circle cx="120" cy="120" r="62" fill="#d4a560"/>
+            <circle cx="60" cy="100" r="22" fill="#8b5a2b"/>
+            <circle cx="60" cy="140" r="22" fill="#8b5a2b"/>
+            <circle cx="180" cy="100" r="22" fill="#8b5a2b"/>
+            <circle cx="180" cy="140" r="22" fill="#8b5a2b"/>
+            <circle cx="65" cy="170" r="20" fill="#8b5a2b"/>
+            <circle cx="175" cy="170" r="20" fill="#8b5a2b"/>
+            <circle cx="80" cy="60" r="20" fill="#8b5a2b"/>
+            <circle cx="160" cy="60" r="20" fill="#8b5a2b"/>
+            <circle cx="120" cy="48" r="22" fill="#8b5a2b"/>
+            <circle cx="100" cy="42" r="18" fill="#a06535"/>
+            <circle cx="140" cy="42" r="18" fill="#a06535"/>
+            <circle cx="120" cy="125" r="50" fill="#d4a560"/>
+            <ellipse cx="120" cy="140" rx="35" ry="28" fill="#e8c084"/>
+            <path d="M 92 115 Q 100 108 108 115" stroke="#1a1f2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 132 115 Q 140 108 148 115" stroke="#1a1f2e" stroke-width="4" fill="none" stroke-linecap="round"/>
+            <path d="M 110 138 L 130 138 L 120 148 Z" fill="#1a1f2e"/>
+            <path d="M 95 158 Q 120 175 145 158" stroke="#1a1f2e" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <g transform="translate(180, 230)">
+              <rect x="-10" y="20" width="20" height="6" fill="#8b5a2b"/>
+              <rect x="-4" y="0" width="8" height="22" fill="#f0b542"/>
+              <path d="M -22 -30 L -22 -10 L -10 0 L 10 0 L 22 -10 L 22 -30 Z" fill="#f0b542"/>
+              <circle cx="-26" cy="-20" r="6" fill="#f0b542"/>
+              <circle cx="26" cy="-20" r="6" fill="#f0b542"/>
+              <text x="0" y="-12" font-family="Bricolage Grotesque" font-weight="800" font-size="14" fill="#a07020" text-anchor="middle">★</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Fox -->
+        <div class="character" id="s5-sara" style="left: 55%; bottom: 10%; width: 13%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="200" rx="55" ry="60" fill="#e8845c"/>
+            <ellipse cx="100" cy="220" rx="38" ry="40" fill="#fbf3e6"/>
+            <ellipse cx="58" cy="200" rx="12" ry="35" fill="#e8845c"/>
+            <ellipse cx="142" cy="200" rx="12" ry="35" fill="#e8845c"/>
+            <circle cx="100" cy="100" r="55" fill="#e8845c"/>
+            <path d="M 60 70 L 50 30 L 80 60 Z" fill="#e8845c"/>
+            <path d="M 140 70 L 150 30 L 120 60 Z" fill="#e8845c"/>
+            <path d="M 62 64 L 58 42 L 74 60 Z" fill="#1a1f2e"/>
+            <path d="M 138 64 L 142 42 L 126 60 Z" fill="#1a1f2e"/>
+            <path d="M 70 110 Q 100 150 130 110 L 130 130 Q 100 145 70 130 Z" fill="#fbf3e6"/>
+            <path d="M 78 92 Q 84 86 90 92" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 110 92 Q 116 86 122 92" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <ellipse cx="100" cy="118" rx="5" ry="3.5" fill="#1a1f2e"/>
+            <path d="M 84 130 Q 100 144 116 130" stroke="#1a1f2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <!-- Bold (victory) -->
+        <div class="character" id="s5-bold" style="left: 72%; bottom: 10%; width: 13%;">
+          <svg viewBox="0 0 200 280" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="100" cy="210" rx="50" ry="55" fill="#e8e0d5"/>
+            <ellipse cx="100" cy="225" rx="32" ry="35" fill="#fbf6ec"/>
+            <ellipse cx="50" cy="150" rx="11" ry="35" fill="#e8e0d5" transform="rotate(-50 50 150)"/>
+            <ellipse cx="150" cy="150" rx="11" ry="35" fill="#e8e0d5" transform="rotate(50 150 150)"/>
+            <circle cx="28" cy="120" r="11" fill="#e8e0d5"/>
+            <circle cx="172" cy="120" r="11" fill="#e8e0d5"/>
+            <path d="M 100 165 L 92 175 L 95 195 L 100 200 L 105 195 L 108 175 Z" fill="#3a5070"/>
+            <circle cx="100" cy="110" r="55" fill="#e8e0d5"/>
+            <ellipse cx="78" cy="48" rx="13" ry="42" fill="#e8e0d5"/>
+            <ellipse cx="122" cy="48" rx="13" ry="42" fill="#e8e0d5"/>
+            <ellipse cx="78" cy="48" rx="6" ry="30" fill="#f4bfb8"/>
+            <ellipse cx="122" cy="48" rx="6" ry="30" fill="#f4bfb8"/>
+            <path d="M 72 102 Q 80 96 88 102" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 112 102 Q 120 96 128 102" stroke="#1a1f2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M 86 132 Q 100 148 114 132 Q 100 142 86 132 Z" fill="#1a1f2e"/>
+            <rect x="94" y="135" width="12" height="6" fill="#fbf6ec"/>
+          </svg>
+        </div>
+
+        <div class="scene-title">
+          <div class="num">Үзэгдэл 05</div>
+          <div class="label">Амжилт</div>
+        </div>
+      </div>
+
+      <!-- ========== END CARD ========== -->
+      <div class="end-card" id="endCard">
+        <div class="end-eyebrow">Анимэйшнийг үзэж дуусгасанд баярлалаа</div>
+        <h2 class="end-headline">Эерэг <span class="h-italic">уур амьсгал</span> — Амжилтын үндэс</h2>
+        <p class="end-quote">«Хүчтэй байгууллага гэдэг аз жаргалтай хамт олон юм байна.» Байгууллагын амжилтын үндэс нь зөвхөн стратеги биш, харин хүмүүсийн сэтгэл зүй, харилцаа, итгэлцэл юм.</p>
+        <button class="replay-btn" id="replayBtn">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:1.2vmin;height:1.2vmin;min-width:14px;min-height:14px;"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+          Дахин үзэх
+        </button>
+      </div>
+
+      <!-- ========== SPEECH LAYER ========== -->
+      <div id="speechLayer"></div>
+
+      <!-- ========== NARRATION ========== -->
+      <div class="narration" id="narration"></div>
+
+      <!-- ========== CONTROLS ========== -->
+      <div class="controls" id="controls">
+        <button class="ctrl-btn" id="prevBtn" title="Өмнөх">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="ctrl-btn" id="playPauseBtn" title="Тоглуулах/Зогсоох">
+          <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+        </button>
+        <button class="ctrl-btn" id="nextBtn" title="Дараах">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
+        <button class="ctrl-btn" id="restartBtn" title="Эхлэлээс">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+        </button>
+      </div>
+
+    </div><!-- .stage-inner -->
+  </div><!-- .stage -->
+</div><!-- .player -->
+
+<script>
+// ============================================================
+//  TIMELINE DATA — beat types: narration | speech | thought | action
+//  speech/thought fields: speaker, text, target (CSS selector),
+//    tail ('left'|'center'|'right')
+//  action fields: do (action name)
+// ============================================================
+const TIMELINE = [
+  {
+    sceneId: 'scene1', theme: 'theme-1', sceneNum: 1,
+    beats: [
+      { type: 'narration', text: '1-Р ҮЗЭГДЭЛ — "Шинэ ажилтан". Өглөөний оффис, бүгд завгүй байна...', duration: 3500 },
+      { type: 'action', do: 'bold-enter', duration: 2500 },
+      { type: 'thought', speaker: 'Болд', text: 'Анхны өдөр ямар аймар сандар ч байна аа...', target: '#s1-bold', tail: 'center', duration: 4200 },
+      { type: 'speech', speaker: 'Номин', text: 'Сайн уу Болдоо, манай хамт олонд тавтай морил! 👋', target: '#s1-nomin', tail: 'center', duration: 4000 },
+      { type: 'speech', speaker: 'Сараа', text: 'Асуух юм байвал надаас асуугаарай. ✨', target: '#s1-sara', tail: 'right', duration: 3800 },
+      { type: 'action', do: 'stress-fade', duration: 2000 },
+      { type: 'narration', text: 'Сэтгэл зүйн санаа: Анхны сэтгэгдэл · Дасан зохицол · Хүлээн зөвшөөрөгдөх хэрэгцээ', duration: 4000 },
+    ]
+  },
+  {
+    sceneId: 'scene2', theme: 'theme-2', sceneNum: 2,
+    beats: [
+      { type: 'narration', text: '2-Р ҮЗЭГДЭЛ — "Стресс ба дарамт". Ажил ихэснэ, notification тасралтгүй...', duration: 3500 },
+      { type: 'action', do: 'notif-burst', duration: 2500 },
+      { type: 'speech', speaker: 'Захирал Энхээ', text: 'Энэ тайланг өнөөдөртөө багтаад дууссан байх ёстой!', target: '#s2-lion', tail: 'left', duration: 4200 },
+      { type: 'speech', speaker: 'Болд', text: 'Би хийж чадахгүй байх аа...', target: '#s2-bold', tail: 'center', duration: 3500 },
+      { type: 'speech', speaker: 'Сараа', text: 'Тайвшир даа. Ажлаа хуваагаад хамт хийчихье.', target: '#s2-sara', tail: 'right', duration: 4200 },
+      { type: 'narration', text: '«Ажлын орчны стресс нь бүтээмжид нөлөөлдөг. Гэхдээ багийн дэмжлэг стрессийг бууруулдаг.»', duration: 4500 },
+    ]
+  },
+  {
+    sceneId: 'scene3', theme: 'theme-3', sceneNum: 3,
+    beats: [
+      { type: 'narration', text: '3-Р ҮЗЭГДЭЛ — "Харилцааны асуудал". Хоёр ажилтан мэдээллийг буруу ойлгож маргалдана...', duration: 3800 },
+      { type: 'speech', speaker: 'Ажилтан 1', text: 'Чи яагаад файл илгээгээгүй юм?!', target: '#s3-panda', tail: 'left', duration: 3800 },
+      { type: 'speech', speaker: 'Ажилтан 2', text: 'Надад хэн ч хэлээгүй!', target: '#s3-cat', tail: 'right', duration: 3500 },
+      { type: 'action', do: 'nomin-arrives', duration: 2000 },
+      { type: 'speech', speaker: 'Номин', text: 'Хэдүүлээ  асуудлаа тайван ярилцаж шийдье. 🕊️', target: '#s3-nomin', tail: 'center', duration: 4000 },
+      { type: 'action', do: 'phone-reconnect', duration: 1500 },
+      { type: 'narration', text: 'Сэтгэл зүйн санаа: Харилцааны саад · Зөрчил · Сонсох чадвар', duration: 4000 },
+    ]
+  },
+  {
+    sceneId: 'scene4', theme: 'theme-4', sceneNum: 4,
+    beats: [
+      { type: 'narration', text: '4-Р ҮЗЭГДЭЛ — "Эерэг уур амьсгал". Багийн уулзалт, кофе цаг, инээд хөөртэй орчин...', duration: 3800 },
+      { type: 'speech', speaker: 'Захирал Энхээ', text: 'Зөвхөн ажлын үр дүн биш, хамт олны уур амьсгал чухал юм байна.', target: '#s4-lion', tail: 'left', duration: 4500 },
+      { type: 'speech', speaker: 'Сараа', text: 'Аз жаргалтай ажилтан илүү бүтээмжтэй ажилладаг! 💛', target: '#s4-sara', tail: 'center', duration: 4200 },
+      { type: 'speech', speaker: 'Болд', text: 'Одоо би энэ байгууллагын нэг хэсэг болсон мэт санагдаж байна.', target: '#s4-bold', tail: 'right', duration: 4500 },
+      { type: 'narration', text: 'Сэтгэл зүйн санаа: Байгууллагын соёл · Сэдэлжүүлэлт · Хамтын ажиллагаа · Сэтгэл ханамж', duration: 4500 },
+    ]
+  },
+  {
+    sceneId: 'scene5', theme: 'theme-5', sceneNum: 5,
+    beats: [
+      { type: 'narration', text: '5-Р ҮЗЭГДЭЛ — "Амжилт". Баг хамтдаа төслөө амжилттай хамгаална.', duration: 3500 },
+      { type: 'action', do: 'success-banner', duration: 2000 },
+      { type: 'action', do: 'confetti-burst', duration: 500 },
+      { type: 'narration', text: '«Байгууллагын амжилтын үндэс нь зөвхөн стратеги биш... харин хүмүүсийн сэтгэл зүй, харилцаа, итгэлцэл юм.»', duration: 5500 },
+      { type: 'speech', speaker: 'Захирал Энхээ', text: 'Хүчтэй байгууллага гэдэг аз жаргалтай хамт олон юм байна. ★', target: '#s5-lion', tail: 'left', duration: 5000 },
+      { type: 'narration', text: 'Бүгд хамтдаа зураг авахуулна. ★ Эерэг уур амьсгал — Амжилтын үндэс ★', duration: 4500 },
+    ]
+  },
+];
+
+// ============================================================
+//  STATE
+// ============================================================
+let currentSceneIdx = 0;
+let currentBeatIdx  = 0;
+let isPlaying  = false;
+let isPaused   = false;
+let beatTimer  = null;
+let activeBubbles = [];
+
+const stage        = document.getElementById('stage');
+const titleScreen  = document.getElementById('titleScreen');
+const startBtn     = document.getElementById('startBtn');
+const sceneProgress= document.getElementById('sceneProgress');
+const controls     = document.getElementById('controls');
+const brand        = document.getElementById('brand');
+const narrationEl  = document.getElementById('narration');
+const speechLayer  = document.getElementById('speechLayer');
+const playPauseBtn = document.getElementById('playPauseBtn');
+const playIcon     = document.getElementById('playIcon');
+const prevBtn      = document.getElementById('prevBtn');
+const nextBtn      = document.getElementById('nextBtn');
+const restartBtn   = document.getElementById('restartBtn');
+const endCard      = document.getElementById('endCard');
+const replayBtn    = document.getElementById('replayBtn');
+
+// ============================================================
+//  SCENE SWITCHING
+// ============================================================
+function showScene(idx) {
+  document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.scene-title').forEach(t => t.classList.remove('visible'));
+  clearSpeech();
+  hideNarration();
+
+  const sceneDef = TIMELINE[idx];
+  if (!sceneDef) return;
+
+  const sceneEl = document.getElementById(sceneDef.sceneId);
+  if (sceneEl) {
+    sceneEl.classList.add('active');
+    const titleEl = sceneEl.querySelector('.scene-title');
+    if (titleEl) setTimeout(() => titleEl.classList.add('visible'), 450);
+  }
+
+  stage.className = 'stage-inner ' + sceneDef.theme;
+
+  Array.from(sceneProgress.children).forEach((dot, i) => {
+    dot.classList.remove('active', 'done');
+    if (i < idx)  dot.classList.add('done');
+    if (i === idx) dot.classList.add('active');
+  });
+}
+
+// ============================================================
+//  SPEECH BUBBLES — FIXED POSITIONING
+// ============================================================
+function clearSpeech() {
+  activeBubbles.forEach(b => b.remove());
+  activeBubbles = [];
+}
+
+function hideNarration() { narrationEl.classList.remove('visible'); }
+function showNarration(text) { narrationEl.textContent = text; narrationEl.classList.add('visible'); }
+
+/**
+ * showSpeech — positions a bubble directly above the target character's head.
+ *
+ * Algorithm:
+ *  1. Append bubble to stage so we can measure it (hidden first).
+ *  2. Get bounding rects of STAGE and TARGET relative to viewport.
+ *  3. Convert to stage-local coordinates.
+ *  4. Compute character head region: top 35% of character height = head area.
+ *  5. Place bubble bottom just above the head top, centered on char center X.
+ *  6. Shift X left/right so the tail anchor aligns with character center.
+ *  7. Clamp everything within stage bounds.
+ */
+function showSpeech({ speaker, text, target, tail = 'center', thought = false }) {
+  const targetEl = document.querySelector(target);
+  if (!targetEl) return;
+
+  // Build the bubble DOM (hidden for measurement)
+  const bubble = document.createElement('div');
+  bubble.className = 'speech-bubble tail-' + tail + (thought ? ' thought' : '');
+  bubble.innerHTML = `<span class="speaker">${speaker}</span>${text}`;
+  bubble.style.visibility = 'hidden'; // hide while measuring
+  stage.appendChild(bubble);
+
+  // ── Measure ───────────────────────────────────────────────
+  const stageRect  = stage.getBoundingClientRect();
+  const targetRect = targetEl.getBoundingClientRect();
+
+  const stageW = stage.offsetWidth;
+  const stageH = stage.offsetHeight;
+  const bw = bubble.offsetWidth;
+  const bh = bubble.offsetHeight;
+
+  // Character bounds in stage-local coords
+  const charLeft   = targetRect.left   - stageRect.left;
+  const charTop    = targetRect.top    - stageRect.top;
+  const charRight  = targetRect.right  - stageRect.left;
+  const charBottom = targetRect.bottom - stageRect.top;
+  const charW      = charRight - charLeft;
+  const charH      = charBottom - charTop;
+  const charCenterX = charLeft + charW * 0.5;
+
+  // Head region: ear tips are at the very top of the character div.
+  // We position the bubble so its bottom + tail gap sits just above the ear tip.
+  const TAIL_H   = 14; // px — height of the CSS triangle tail
+  const HEAD_GAP = 6;  // px — small air gap between tail tip and character top
+  const bubbleBottomTarget = charTop - HEAD_GAP; // where bubble bottom should be
+  let topPx = bubbleBottomTarget - bh;
+
+  // ── X position: align tail anchor with character center ───
+  // tail-left  → tail triangle is at ~2.5vmin from left edge of bubble
+  // tail-right → tail triangle is at ~2.5vmin from right edge
+  // tail-center → tail is at 50% of bubble width
+  const tailAnchorPx = Math.max(20, stageW * 0.025); // ~2.5vmin, min 20px
+
+  let leftPx;
+  if (tail === 'left') {
+    // Tail on left side → charCenter should sit over the left tail anchor
+    leftPx = charCenterX - tailAnchorPx;
+  } else if (tail === 'right') {
+    // Tail on right side → charCenter sits over the right tail anchor
+    leftPx = charCenterX - (bw - tailAnchorPx);
+  } else {
+    // Centered → charCenter = bubble center
+    leftPx = charCenterX - bw * 0.5;
+  }
+
+  // ── Clamp to stage bounds ─────────────────────────────────
+  const PAD = 8;
+  leftPx = Math.max(PAD, Math.min(stageW - bw - PAD, leftPx));
+  topPx  = Math.max(PAD, Math.min(stageH - bh - 70, topPx));
+
+  // ── Apply position ────────────────────────────────────────
+  bubble.style.left       = leftPx + 'px';
+  bubble.style.top        = topPx  + 'px';
+  bubble.style.visibility = 'visible';
+
+  requestAnimationFrame(() => bubble.classList.add('visible'));
+  activeBubbles.push(bubble);
+}
+
+// ============================================================
+//  ACTIONS
+// ============================================================
+function runAction(actionId) {
+  switch (actionId) {
+
+    case 'bold-enter': {
+      const bold = document.getElementById('s1-bold');
+      if (!bold) break;
+      bold.style.opacity = '1';
+      bold.classList.add('walking');
+      bold.style.left = '8%';
+      // Trigger CSS transition to walk into position
+      requestAnimationFrame(() => { bold.style.left = '24%'; });
+      const stress = document.getElementById('boldStress');
+      if (stress) setTimeout(() => stress.classList.add('visible'), 1400);
+      break;
+    }
+
+    case 'stress-fade': {
+      const stress = document.getElementById('boldStress');
+      if (stress) { stress.classList.add('fading'); stress.classList.remove('visible'); }
+      const bold = document.getElementById('s1-bold');
+      if (bold) { bold.classList.remove('walking'); bold.classList.add('bobbing'); }
+      break;
+    }
+
+    case 'notif-burst': {
+      ['notif1','notif2','notif3','notif4'].forEach((id, i) => {
+        const n = document.getElementById(id);
+        if (!n) return;
+        setTimeout(() => { n.classList.remove('show'); void n.offsetWidth; n.classList.add('show'); }, i * 300);
+        setTimeout(() => { n.classList.remove('show'); void n.offsetWidth; n.classList.add('show'); }, 1800 + i * 200);
+      });
+      break;
+    }
+
+    case 'nomin-arrives': {
+      const nomin = document.getElementById('s3-nomin');
+      if (!nomin) break;
+      nomin.style.opacity = '1';
+      nomin.classList.add('walking');
+      break;
+    }
+
+    case 'phone-reconnect': {
+      const left  = document.getElementById('phoneLeft');
+      const right = document.getElementById('phoneRight');
+      const crack = document.getElementById('crackLine');
+      if (left)  { left.style.transition  = 'transform 0.8s ease'; left.style.transform  = 'translateX(8px)'; }
+      if (right) { right.style.transition = 'transform 0.8s ease'; right.style.transform = 'translateX(-8px)'; }
+      if (crack) { crack.style.transition = 'opacity 0.6s ease';   crack.style.opacity   = '0'; }
+      const panda = document.getElementById('s3-panda');
+      const cat   = document.getElementById('s3-cat');
+      if (panda) { panda.style.transition = 'transform 0.6s ease'; panda.style.transform = 'translateX(20px)'; }
+      if (cat)   { cat.style.transition   = 'transform 0.6s ease'; cat.style.transform   = 'translateX(-20px)'; }
+      break;
+    }
+
+    case 'success-banner': {
+      const banner = document.getElementById('successBanner');
+      if (!banner) break;
+      banner.style.opacity = '1';
+      banner.animate([
+        { transform: 'translateX(-50%) scale(0.3) rotate(-8deg)', opacity: 0 },
+        { transform: 'translateX(-50%) scale(1.12) rotate(2deg)',  opacity: 1, offset: 0.6 },
+        { transform: 'translateX(-50%) scale(1) rotate(0)',        opacity: 1 }
+      ], { duration: 900, easing: 'cubic-bezier(.34,1.56,.64,1)', fill: 'forwards' });
+      break;
+    }
+
+    case 'confetti-burst': {
+      const layer = document.getElementById('confettiLayer');
+      if (!layer) break;
+      layer.innerHTML = '';
+      const colors = ['#e85d4d','#5fb8e3','#6ba368','#f0b542','#fbf6ec','#a85025','#7a4ab8'];
+      for (let i = 0; i < 60; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece fly';
+        piece.style.left   = Math.random() * 100 + '%';
+        piece.style.top    = '-10px';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * 2.5) + 's';
+        piece.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+        if (Math.random() > 0.7) { piece.style.borderRadius = '50%'; piece.style.height = '1vmin'; }
+        layer.appendChild(piece);
+      }
+      break;
+    }
+  }
+}
+
+// ============================================================
+//  PLAYBACK ENGINE
+// ============================================================
+function playBeat() {
+  const sceneDef = TIMELINE[currentSceneIdx];
+  if (!sceneDef) return endShow();
+
+  if (currentBeatIdx >= sceneDef.beats.length) {
+    currentSceneIdx++;
+    currentBeatIdx = 0;
+    if (currentSceneIdx >= TIMELINE.length) return endShow();
+    showScene(currentSceneIdx);
+    beatTimer = setTimeout(() => { if (!isPaused) playBeat(); }, 1100);
+    return;
+  }
+
+  const beat = sceneDef.beats[currentBeatIdx];
+
+  if (beat.type === 'narration') {
+    clearSpeech();
+    showNarration(beat.text);
+  } else if (beat.type === 'speech') {
+    hideNarration();
+    showSpeech(beat);
+  } else if (beat.type === 'thought') {
+    hideNarration();
+    showSpeech({ ...beat, thought: true });
+  } else if (beat.type === 'action') {
+    runAction(beat.do);
+  }
+
+  currentBeatIdx++;
+  beatTimer = setTimeout(() => { if (!isPaused) playBeat(); }, beat.duration || 3000);
+}
+
+function startShow() {
+  titleScreen.classList.add('hidden');
+  brand.classList.add('visible');
+  sceneProgress.classList.add('visible');
+  controls.classList.add('visible');
+  isPlaying = true;
+  isPaused  = false;
+  currentSceneIdx = 0;
+  currentBeatIdx  = 0;
+  showScene(0);
+  setTimeout(() => playBeat(), 1100);
+}
+
+function endShow() {
+  isPlaying = false;
+  clearSpeech();
+  hideNarration();
+  endCard.classList.add('visible');
+}
+
+function pause() {
+  if (!isPlaying) return;
+  isPaused = true;
+  if (beatTimer) clearTimeout(beatTimer);
+  playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+}
+
+function resume() {
+  if (!isPlaying) return;
+  isPaused = false;
+  playIcon.innerHTML = '<path d="M6 4h4v16H6zm8 0h4v16h-4z"/>';
+  playBeat();
+}
+
+function nextScene() {
+  if (beatTimer) clearTimeout(beatTimer);
+  clearSpeech(); hideNarration();
+  currentSceneIdx++;
+  currentBeatIdx = 0;
+  if (currentSceneIdx >= TIMELINE.length) return endShow();
+  showScene(currentSceneIdx);
+  setTimeout(() => { if (!isPaused) playBeat(); }, 1100);
+}
+
+function prevScene() {
+  if (beatTimer) clearTimeout(beatTimer);
+  clearSpeech(); hideNarration();
+  endCard.classList.remove('visible');
+  currentSceneIdx = Math.max(0, currentSceneIdx - 1);
+  currentBeatIdx  = 0;
+  showScene(currentSceneIdx);
+  setTimeout(() => { if (!isPaused) playBeat(); }, 1100);
+}
+
+function restart() {
+  if (beatTimer) clearTimeout(beatTimer);
+  endCard.classList.remove('visible');
+  // Reset scene 1 characters
+  const bold = document.getElementById('s1-bold');
+  if (bold) { bold.style.opacity = '0'; bold.style.left = '8%'; bold.classList.remove('walking','bobbing'); }
+  const stress = document.getElementById('boldStress');
+  if (stress) { stress.classList.remove('visible','fading'); }
+  const banner = document.getElementById('successBanner');
+  if (banner) banner.style.opacity = '0';
+  const layer = document.getElementById('confettiLayer');
+  if (layer) layer.innerHTML = '';
+  startShow();
+}
+
+// ============================================================
+//  EVENT LISTENERS
+// ============================================================
+startBtn.addEventListener('click', startShow);
+replayBtn.addEventListener('click', restart);
+restartBtn.addEventListener('click', restart);
+nextBtn.addEventListener('click', nextScene);
+prevBtn.addEventListener('click', prevScene);
+playPauseBtn.addEventListener('click', () => isPaused ? resume() : pause());
+
+sceneProgress.addEventListener('click', e => {
+  const dot = e.target.closest('.dot');
+  if (!dot) return;
+  const idx = parseInt(dot.dataset.scene) - 1;
+  if (beatTimer) clearTimeout(beatTimer);
+  clearSpeech(); hideNarration();
+  endCard.classList.remove('visible');
+  currentSceneIdx = idx;
+  currentBeatIdx  = 0;
+  showScene(idx);
+  setTimeout(() => { if (!isPaused) playBeat(); }, 1100);
+});
+
+document.addEventListener('keydown', e => {
+  if (!isPlaying) return;
+  if (e.code === 'Space')      { e.preventDefault(); isPaused ? resume() : pause(); }
+  if (e.code === 'ArrowRight') nextScene();
+  if (e.code === 'ArrowLeft')  prevScene();
+});
+</script>
+</body>
+</html>
